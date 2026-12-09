@@ -13,7 +13,6 @@ typedef struct s_shared
 {
 	t_args			*args;
 	t_dongle		*dongles;
-	unsigned int	number_of_coders;
 }	t_shared;
 
 typedef struct s_coder
