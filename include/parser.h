@@ -8,13 +8,13 @@
 
 typedef struct s_args
 {
-	unsigned int number_of_coders;
-	unsigned int time_to_burnout;
-	unsigned int time_to_compile;
-	unsigned int time_to_debug;
-	unsigned int time_to_refactor;
-	unsigned int number_of_compiles_required;
-	unsigned int dongles_cooldown;
+	int number_of_coders;
+	int time_to_burnout;
+	int time_to_compile;
+	int time_to_debug;
+	int time_to_refactor;
+	int number_of_compiles_required;
+	int dongles_cooldown;
 	char *scheduler; 
 } t_args;
 
