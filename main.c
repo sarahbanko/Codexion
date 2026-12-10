@@ -1,8 +1,11 @@
-#include "parser.h"
+#include "codexion.h"
 
 int	main(int argc, char **argv)
 {
-	t_args	args;
+	t_args			args;
+	t_shared		shared;
+	t_coder			*coders;
+	int	created;
 
 	if (argc != 9)
 	{
@@ -11,5 +14,20 @@ int	main(int argc, char **argv)
 	}
 	if (!parser(argc, &args, argv))
 		return (1);
-	return (0);
+	shared.args = &args;
+	if (!allocate_resources(&coders, &shared))
+		return (1);
+	if (!init_dongles(&shared))
+	{
+		free_resources(coders, &shared);
+		return (1);
+	}
+	init_coders(coders, &shared);
+	created = create_thread(coders);
+	if (!join_thread(coders, created))
+		return (1);
+	if (!destroy_dongles(&shared, args.number_of_coders))
+		return (1);
+	free_resources(coders, &shared);
+	return (created != args.number_of_coders);
 }

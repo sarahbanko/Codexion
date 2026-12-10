@@ -4,9 +4,14 @@ CC = cc
 CFLAGS = -Wall -Wextra -Werror -pthread
 CPPFLAGS = -Iinclude
 
-SRCS = main.c src/parser.c
+SRCS = main.c \
+	src/parser.c \
+	src/codexion.c \
+	src/init.c \
+	src/cleanup.c
+
 OBJS = $(SRCS:.c=.o)
-HEADERS = include/parser.h
+HEADERS = include/parser.h include/codexion.h
 
 all: $(NAME)
 
