@@ -8,7 +8,8 @@ SRCS = main.c \
 	src/parser.c \
 	src/codexion.c \
 	src/init.c \
-	src/cleanup.c
+	src/cleanup.c \
+	src/dongle.c
 
 OBJS = $(SRCS:.c=.o)
 HEADERS = include/parser.h include/codexion.h

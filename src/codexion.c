@@ -16,16 +16,21 @@ void	*work(void *arg)
 		first = second;
 		second = coder->id;
 	}
-	pthread_mutex_lock(&shared->dongles[first].mutex);
-	printf("# %d took a dongle\n", coder->id + 1);
+	if (!take_dongle(&shared->dongles[first]))
+		return (NULL);
+	printf("# %d took a dongle\n", coder->id + 1);	
 	if (first == second)
 	{
-		pthread_mutex_unlock(&shared->dongles[first].mutex);
+		release_dongle(&shared->dongles[first]);
 		return (NULL);
 	}
-	pthread_mutex_lock(&shared->dongles[second].mutex);
+	if (!take_dongle(&shared->dongles[second]))
+	{
+		release_dongle(&shared->dongles[first]);
+		return (NULL);
+	}
 	printf("# %d took another dongle\n", coder->id + 1);
-	pthread_mutex_unlock(&shared->dongles[second].mutex);
-	pthread_mutex_unlock(&shared->dongles[first].mutex);
+	release_dongle(&shared->dongles[second]);
+	release_dongle(&shared->dongles[first]);
 	return (NULL);
 }
