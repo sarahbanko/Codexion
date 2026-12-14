@@ -12,7 +12,7 @@ long get_time_ms(void)
     ms = ((now.tv_sec * 1000) + (now.tv_nsec / 1000000));
     return (ms);
 }
-//calcular quanto tempo passou desde o inicio da simulação
+//calcula quanto tempo passou desde o inicio da simulação
 long get_elapsed_time(t_shared *shared)
 {
     long elapsed_time;

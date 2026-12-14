@@ -37,7 +37,7 @@ int	init_dongles(t_shared *shared)
             return (0);
         }
         shared->dongles[i]. available = 1;
-        shared->dongles[i].cooldown_util = 0;
+        shared->dongles[i].cooldown_until = 0;
 		i++;
 	}
 	return (1);

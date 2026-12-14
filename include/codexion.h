@@ -40,7 +40,7 @@ int	destroy_dongles(t_shared *shared, int initialized);
 void free_resources(t_coder *coder, t_shared *shared);
 
 int take_dongle(t_dongle *dongle);
-int release_dongle(t_dongle *dongle);
+int release_dongle(t_dongle *dongle, int cooldown);
 
 long get_time_ms(void);
 long get_elapsed_time(t_shared *shared);
