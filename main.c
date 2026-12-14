@@ -16,9 +16,16 @@ int	main(int argc, char **argv)
 		return (1);
 	shared.args = &args;
 	if (!allocate_resources(&coders, &shared))
-		return (1);
+	return (1);
 	if (!init_dongles(&shared))
 	{
+		free_resources(coders, &shared);
+		return (1);
+	}
+	shared.start_time = get_time_ms();
+	if (shared.start_time == -1)
+	{
+		destroy_dongles(&shared, args.number_of_coders);
 		free_resources(coders, &shared);
 		return (1);
 	}

@@ -1,4 +1,5 @@
 #include "codexion.h"
+#include <unistd.h>
 
 void	*work(void *arg)
 {
@@ -6,6 +7,7 @@ void	*work(void *arg)
 	t_shared	*shared;
 	int			first;
 	int			second;
+	long		timestamp;
 
 	coder = (t_coder *)arg;
 	shared = coder->shared;
@@ -16,21 +18,66 @@ void	*work(void *arg)
 		first = second;
 		second = coder->id;
 	}
-	if (!take_dongle(&shared->dongles[first]))
-		return (NULL);
-	printf("# %d took a dongle\n", coder->id + 1);	
-	if (first == second)
+	while (coder->compile_count < shared->args->number_of_compiles_required)
 	{
+		if (!take_dongle(&shared->dongles[first]))
+		return (NULL);
+		timestamp = get_elapsed_time(shared);
+		if (timestamp == -1)
+		{
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		printf("%ld %d has taken a dongle\n", timestamp, coder->id + 1);
+		if (first == second)
+		{
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		if (!take_dongle(&shared->dongles[second]))
+		{
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		timestamp = get_elapsed_time(shared);
+		if (timestamp == -1)
+		{
+			release_dongle(&shared->dongles[second]);
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		printf("%ld %d has taken a dongle\n", timestamp, coder->id + 1);
+		coder->last_compile_start = get_time_ms();
+		if (coder->last_compile_start == -1)
+		{
+			release_dongle(&shared->dongles[second]);
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		timestamp = coder->last_compile_start - shared->start_time;
+		printf("%ld %d is compiling\n", timestamp, coder->id + 1);
+		if (usleep(shared->args->time_to_compile * 1000L) != 0)
+		{
+			release_dongle(&shared->dongles[second]);
+			release_dongle(&shared->dongles[first]);
+			return (NULL);
+		}
+		coder->compile_count += 1;
+		release_dongle(&shared->dongles[second]);
 		release_dongle(&shared->dongles[first]);
+		timestamp = get_elapsed_time(shared);
+		if (timestamp == -1)
+		return (NULL);
+		printf("%ld %d is debugging\n", timestamp, coder->id + 1);
+		if (usleep(shared->args->time_to_debug * 1000L) != 0)
+		return (NULL);
+		timestamp = get_elapsed_time(shared);
+		if (timestamp == -1)
+		return (NULL);
+		printf("%ld %d is refactoring\n", timestamp, coder->id + 1);
+		if (usleep(shared->args->time_to_refactor * 1000L) != 0)
 		return (NULL);
 	}
-	if (!take_dongle(&shared->dongles[second]))
-	{
-		release_dongle(&shared->dongles[first]);
-		return (NULL);
-	}
-	printf("# %d took another dongle\n", coder->id + 1);
-	release_dongle(&shared->dongles[second]);
-	release_dongle(&shared->dongles[first]);
 	return (NULL);
 }
+

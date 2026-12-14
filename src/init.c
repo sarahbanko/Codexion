@@ -37,6 +37,7 @@ int	init_dongles(t_shared *shared)
             return (0);
         }
         shared->dongles[i]. available = 1;
+        shared->dongles[i].cooldown_util = 0;
 		i++;
 	}
 	return (1);
@@ -51,6 +52,8 @@ void init_coders(t_coder *coder, t_shared *shared)
     {
         coder[i].id = i;
         coder[i].shared = shared;
+        coder[i].last_compile_start = shared->start_time;
+        coder[i].compile_count = 0;
         i++;
     }
 }

@@ -3,18 +3,21 @@
 
 # include "parser.h"
 # include <pthread.h>
+# include <unistd.h>
 
 typedef struct s_dongle
 {
 	pthread_mutex_t	mutex;
 	pthread_cond_t cond;
 	int				available;
+	long 			cooldown_until;
 }	t_dongle;
 
 typedef struct s_shared
 {
 	t_args			*args;
 	t_dongle		*dongles;
+	long			start_time;
 }	t_shared;
 
 typedef struct s_coder
@@ -38,6 +41,9 @@ void free_resources(t_coder *coder, t_shared *shared);
 
 int take_dongle(t_dongle *dongle);
 int release_dongle(t_dongle *dongle);
+
+long get_time_ms(void);
+long get_elapsed_time(t_shared *shared);
 
 
 #endif
