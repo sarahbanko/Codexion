@@ -23,19 +23,18 @@ int take_dongle(t_dongle *dongle)
             status = pthread_cond_wait(&dongle->cond, &dongle->mutex);
         else
         {
+            // descobrir quanto tempo falta para acabar o cooldown
             remaining = dongle->cooldown_until - now;
+            // pegar o horario atual do sistema
             if (clock_gettime(CLOCK_REALTIME, &deadline) != 0)
             {
                 pthread_mutex_unlock(&dongle->mutex);
                 return (0);
             }
-            deadline.tv_sec += remaining / 1000;
-            deadline.tv_nsec += (remaining % 1000) * 1000000L;
-            if (deadline.tv_nsec >= 1000000000L)
-            {
-                deadline.tv_sec++;
-                deadline.tv_nsec -= 1000000000L;
-            }
+            // para transformar no horario exato do tempo de espera
+            deadline.tv_nsec += remaining * 1000000L; // p/ converter em nanossegundo e somamos
+            deadline.tv_sec += deadline.tv_nsec / 1000000000L; // p/ extrair os segundos inteiros do nanossegundos e somar 
+            deadline.tv_nsec %= 1000000000L; // para pegar o resto (os nanossegundos q sobraram)
             status = pthread_cond_timedwait(&dongle->cond,
                     &dongle->mutex, &deadline);
         }
@@ -44,6 +43,7 @@ int take_dongle(t_dongle *dongle)
             pthread_mutex_unlock(&dongle->mutex);
             return (0);
         }
+        // atualizar a hora para nova comparação no while
         now = get_time_ms();
         if (now == -1)
         {
