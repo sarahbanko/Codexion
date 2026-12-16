@@ -38,6 +38,8 @@ int	init_dongles(t_shared *shared)
         }
         shared->dongles[i]. available = 1;
         shared->dongles[i].cooldown_until = 0;
+        shared->dongles[i].request_counter = 0;
+        shared->dongles[i].heap.size_request = 0;
 		i++;
 	}
 	return (1);

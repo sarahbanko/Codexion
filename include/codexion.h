@@ -5,12 +5,29 @@
 # include <pthread.h>
 # include <unistd.h>
 
+typedef struct s_request
+{
+	int					id;
+	unsigned long 		arrival;
+	long long			deadline;
+
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request 	array[2];
+	int			size_request;
+
+} t_heap;
+
 typedef struct s_dongle
 {
 	pthread_mutex_t	mutex;
 	pthread_cond_t cond;
 	int				available;
 	long 			cooldown_until;
+	unsigned long 	request_counter;
+	t_heap			heap;
 }	t_dongle;
 
 typedef struct s_shared
@@ -44,6 +61,11 @@ int release_dongle(t_dongle *dongle, int cooldown);
 
 long get_time_ms(void);
 long get_elapsed_time(t_shared *shared);
+
+int has_priority(t_request *request1, t_request *request2, char *scheduler);
+int heap_push(t_request *request, t_heap *heap, char *scheduler);
+t_request *heap_peek(t_heap *heap);
+int heap_pop(t_heap *heap);
 
 
 #endif
